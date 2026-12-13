@@ -1,0 +1,17 @@
+{
+  "name": "pi-opencode-usage",
+  "version": "1.0.0",
+  "description": "Show the remaining OpenCode Go plan quota of each window in the Pi footer status line",
+  "type": "module",
+  "keywords": ["pi-package"],
+  "license": "MIT",
+  "pi": {
+    "extensions": ["./extensions/opencode-usage.ts"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": { "optional": true }
+  }
+}
