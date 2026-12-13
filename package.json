@@ -1,12 +1,12 @@
 {
-  "name": "pi-opencode-usage",
+  "name": "pi-plan-usage",
   "version": "1.0.0",
-  "description": "Show the remaining OpenCode Go plan quota of each window in the Pi footer status line",
+  "description": "Show the remaining quota of your AI coding plans in the Pi footer, one adapter per provider",
   "type": "module",
   "keywords": ["pi-package"],
   "license": "MIT",
   "pi": {
-    "extensions": ["./extensions/opencode-usage.ts"]
+    "extensions": ["./extensions/plan-usage.ts"]
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*"

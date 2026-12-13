@@ -1,25 +1,48 @@
-# pi-opencode-usage
+# pi-plan-usage
 
-Remaining [OpenCode Go](https://opencode.ai) plan quota in the [Pi](https://pi.dev) footer:
+Remaining quota of your AI coding plans in the [Pi](https://pi.dev) footer status line.
 
 ```bash
-pi install git:github.com/liduojia123/pi-opencode-usage
+pi install git:github.com/liduojia123/pi-plan-usage
 ```
 
 ```
-OpenCode Go 5h 100% · 周 89% · 月 95%
+OpenCode Go 5h 100% · 周 88% · 月 94%
 ```
 
-Remaining percentages of the three plan windows — 5-hour rolling, weekly, monthly. Green while ≥30% remains, yellow ≥10%, red below.
+Remaining percentages for each of the plan's meter windows. Green while ≥30% remains, yellow ≥10%, red below. Only shown while the active model bills against a plan this extension knows; hidden otherwise.
+
+## Supported providers
+
+| Provider | Detected by | Windows |
+|---|---|---|
+| OpenCode Go | model `baseUrl` contains `opencode.ai/zen/go` | 5h rolling · weekly · monthly |
+| Alibaba Cloud Token Plan | — | planned |
+| DeepSeek API | — | planned |
+
+Adding a provider means adding one adapter object in `extensions/plan-usage.ts`:
+
+```ts
+const myProvider: ProviderAdapter = {
+  id: "my-plan",
+  label: "My Plan",           // status-line prefix
+  matches: (model) => model?.baseUrl?.includes("example.com/v1") ?? false,
+  read: async (ctx) => [       // UsageWindow[]: id, label, status, percent (used), resetsAt
+    { id: "daily", label: "日", status: "ok", percent: 12, resetsAt: "..." },
+  ],
+};
+```
+
+then add it to `ADAPTERS`. Nothing else changes: status line, coloring, `/usage`, throttling and error handling are shared.
 
 ## Behavior
 
-- Reads `GET https://opencode.ai/zen/go/v1/usage` (the only endpoint that publishes the Go plan's meters), which returns `rolling` / `weekly` / `monthly` with `status`, `percent` (used) and `resetsAt`. Percentages shown are `100 - percent`.
-- Only shown while the active model's `baseUrl` points at `opencode.ai/zen/go`; hidden on other providers.
+- OpenCode Go reads `GET https://opencode.ai/zen/go/v1/usage`, which returns `rolling` / `weekly` / `monthly` with `status`, `percent` (used) and `resetsAt`. Displayed values are `100 - percent`.
 - Refreshes on session start and after turns, throttled to once per 2 minutes with in-flight de-duplication. Failures keep the last good numbers and never block a turn.
-- The API key comes from `ctx.modelRegistry.getApiKeyForProvider()`, so any provider config pointing at that endpoint works (built-in `opencode-go` or your own `models.json` entry).
-- `/usage` forces a refresh and reports each window plus a reset countdown.
+- API keys come from `ctx.modelRegistry.getApiKeyForProvider()`, so any provider config pointing at the plan's endpoint works (built-in `opencode-go` or your own `models.json` entry).
+- Switching to a model without a known plan clears the meter instead of leaving stale numbers.
+- `/usage` forces a refresh and lists every window with a reset countdown.
 
 ## Notes
 
-The account-wide numbers come from OpenCode, so several sessions or tools share the same quota. Status-line text is rendered with the active theme's `success` / `warning` / `error` colors.
+Quota is account-wide, so several sessions or tools share the same numbers.
