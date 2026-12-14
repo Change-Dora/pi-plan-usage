@@ -3,7 +3,7 @@
 Remaining quota of your AI coding plans in the [Pi](https://pi.dev) footer status line.
 
 ```bash
-pi install git:github.com/liduojia123/pi-plan-usage
+pi install git:github.com/Change-Dora/pi-plan-usage
 ```
 
 ```
